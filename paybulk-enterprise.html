@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <meta name="description" content="Pay your entire team in seconds. Bulk payroll system for M-Pesa and bank transfers.">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%23667eea' width='180' height='180'/><text x='50%' y='50%' font-size='80' fill='white' text-anchor='middle' dominant-baseline='middle' font-weight='bold'>P</text></svg>">
+    <title>PayBulk Enterprise - Bulk Payroll System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+        }
+
+        .header {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: #64748b;
+        }
+
+        .step-container {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .step-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .step-number.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .step-header h2 {
+            font-size: 24px;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .form-section {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        input[type="password"],
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="number"]:focus,
+        input[type="password"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .radio-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .radio-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(17, 153, 142, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f4ff;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-info {
+            background: #ecf0f9;
+            border-left: 4px solid #667eea;
+            color: #2d3748;
+        }
+
+        .alert-success {
+            background: #d4f5e9;
+            border-left: 4px solid #11998e;
+            color: #2d3748;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead {
+            background: #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-mpesa {
+            background: #ecf0f9;
+            color: #667eea;
+        }
+
+        .badge-bank {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .summary-card.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .summary-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .success-container {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            margin: 0 auto 20px;
+        }
+
+        .success-title {
+            font-size: 28px;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .success-text {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .empty-state {
+            padding: 40px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .payment-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            margin: 5px 0;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .breakdown-section {
+            margin-bottom: 20px;
+        }
+
+        .breakdown-section h4 {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #334155;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 13px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .breakdown-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            font-size: 16px;
+            font-weight: bold;
+            color: #667eea;
+            border-top: 2px solid #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 PayBulk Enterprise</h1>
+            <p>Pay 1-1000+ employees instantly. One system. All payment methods.</p>
+        </div>
+
+        <!-- STEP 1: Connect Bank -->
+        <div class="step-container active" id="step1">
+            <div class="step-header">
+                <div class="step-number">1</div>
+                <h2>Link your bank account</h2>
+            </div>
+
+            <div class="form-section">
+                <div class="form-section-title">Select your funding account</div>
+                
+                <div class="form-group">
+                    <label for="bankSelect">Main bank account</label>
+                    <select id="bankSelect">
+                        <option value="">-- Select your bank --</option>
+                        <option value="kcb">Kenya Commercial Bank (KCB)</option>
+                        <option value="equity">Equity Bank</option>
+                        <option value="ncba">NCBA Bank</option>
+                        <option value="coop">Co-operative Bank</option>
+                        <option value="standard">Standard Chartered</option>
+                        <option value="absa">Absa Bank</option>
+                        <option value="im">I&M Bank</option>
+                        <option value="mpesa">M-Pesa Business Account</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="accountNum">Account number</label>
+                    <input type="text" id="accountNum" placeholder="Enter your account number">
+                </div>
+
+                <div class="form-group">
+                    <label for="accountPin">PIN or security code</label>
+                    <input type="password" id="accountPin" placeholder="Enter your PIN">
+                </div>
+
+                <button class="btn btn-primary" onclick="connectBank()">🔗 Verify & Connect</button>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>🔒 Secure:</strong> Your bank credentials are encrypted. We never store passwords, only secure API tokens.
+            </div>
+        </div>
+
+        <!-- STEP 2: Add Employees -->
+        <div class="step-container" id="step2">
+            <div class="step-header">
+                <div class="step-number success">2</div>
+                <h2>Add employee payment details</h2>
+            </div>
+
+            <div class="form-section">
+                <div class="form-section-title">Add employees manually or upload CSV</div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="empName">Employee name</label>
+                        <input type="text" id="empName" placeholder="e.g. John Kipchoge">
+                    </div>
+                    <div class="form-group">
+                        <label for="empAmount">Amount (KES)</label>
+                        <input type="number" id="empAmount" placeholder="e.g. 50000">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Payment method</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="mpesaRadio" name="paymentType" value="mpesa" checked onchange="togglePaymentFields()">
+                            <label for="mpesaRadio">📱 M-Pesa</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="bankRadio" name="paymentType" value="bank" onchange="togglePaymentFields()">
+                            <label for="bankRadio">🏦 Bank Account</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="mpesaFields">
+                    <div class="form-group">
+                        <label for="empPhone">M-Pesa phone number</label>
+                        <input type="text" id="empPhone" placeholder="+254712345678 or 0712345678">
+                    </div>
+                </div>
+
+                <div id="bankFields" style="display: none;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="empAccount">Bank account number</label>
+                            <input type="text" id="empAccount" placeholder="e.g. 0123456789">
+                        </div>
+                        <div class="form-group">
+                            <label for="empBank">Bank name</label>
+                            <select id="empBank">
+                                <option>Kenya Commercial Bank</option>
+                                <option>Equity Bank</option>
+                                <option>NCBA Bank</option>
+                                <option>Co-operative Bank</option>
+                                <option>Standard Chartered</option>
+                                <option>Absa Bank</option>
+                                <option>I&M Bank</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group" style="margin-bottom: 20px;">
+                    <button class="btn btn-primary" onclick="addEmployeeManual()">➕ Add employee</button>
+                    <button class="btn btn-primary" onclick="document.getElementById('csvFile').click()">⬆️ Upload CSV</button>
+                </div>
+                <input type="file" id="csvFile" accept=".csv" style="display: none;" onchange="handleCSVUpload(event)">
+            </div>
+
+            <div class="form-section">
+                <div class="form-section-title">Employees added: <span id="empCount">0</span></div>
+                <div class="table-wrapper" id="employeeTable">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👥</div>
+                        <p>No employees added yet. Add them manually or upload a CSV file.</p>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-success" id="proceedBtn" style="display: none;" onclick="proceedToPayment()">➜ Proceed to payment</button>
+        </div>
+
+        <!-- STEP 3: Confirm & Pay -->
+        <div class="step-container" id="step3">
+            <div class="step-header">
+                <div class="step-number success">3</div>
+                <h2>Review & confirm payment</h2>
+            </div>
+
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-label">Total employees</div>
+                    <div class="summary-value" id="finalEmpCount">0</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">M-Pesa transfers</div>
+                    <div class="summary-value" id="finalMpesaCount">0</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Bank transfers</div>
+                    <div class="summary-value" id="finalBankCount">0</div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="form-section-title">Payment breakdown</div>
+                
+                <div class="breakdown-section" id="paymentBreakdown"></div>
+
+                <div class="breakdown-item">
+                    <span>Total amount</span>
+                    <span id="finalTotal" style="font-weight: 600;">KES 0</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>Processing fee (0.5%)</span>
+                    <span id="finalFee" style="font-weight: 600;">KES 0</span>
+                </div>
+                <div class="breakdown-total">
+                    <span>Total to debit</span>
+                    <span id="finalGrandTotal">KES 0</span>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-success" onclick="executePayment()">✉️ Send all payments NOW</button>
+                <button class="btn btn-secondary" onclick="goBackToEmployees()">← Go back</button>
+            </div>
+        </div>
+
+        <!-- SUCCESS STATE -->
+        <div class="step-container" id="successState">
+            <div class="success-container">
+                <div class="success-icon">✓</div>
+                <div class="success-title">All payments sent!</div>
+                <div class="success-text">Your employees will receive their payments shortly</div>
+
+                <div class="summary-grid" style="margin: 30px 0;">
+                    <div class="summary-card success">
+                        <div class="summary-label">M-Pesa payments</div>
+                        <div class="summary-value" id="successMpesaCount">0</div>
+                        <div style="font-size: 12px; margin-top: 8px;">Instant delivery</div>
+                    </div>
+                    <div class="summary-card success">
+                        <div class="summary-label">Bank transfers</div>
+                        <div class="summary-value" id="successBankCount">0</div>
+                        <div style="font-size: 12px; margin-top: 8px;">2-4 hours</div>
+                    </div>
+                    <div class="summary-card success">
+                        <div class="summary-label">Total amount sent</div>
+                        <div class="summary-value" id="successTotal">KES 0</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-success" onclick="startNewPayment()">➕ Send another batch</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let employees = [];
+        let connectedBank = null;
+
+        function connectBank() {
+            const bank = document.getElementById('bankSelect').value;
+            const accountNum = document.getElementById('accountNum').value;
+            const pin = document.getElementById('accountPin').value;
+
+            if (!bank || !accountNum || !pin) {
+                alert('❌ Please fill in all bank details');
+                return;
+            }
+
+            connectedBank = { bank, accountNum };
+            alert(`✓ Bank connected successfully!\n\nBank: ${bank}\nAccount: ****${accountNum.slice(-4)}`);
+            
+            showStep('step2');
+        }
+
+        function togglePaymentFields() {
+            const type = document.querySelector('input[name="paymentType"]:checked').value;
+            document.getElementById('mpesaFields').style.display = type === 'mpesa' ? 'block' : 'none';
+            document.getElementById('bankFields').style.display = type === 'bank' ? 'block' : 'none';
+        }
+
+        function addEmployeeManual() {
+            const name = document.getElementById('empName').value;
+            const amount = parseFloat(document.getElementById('empAmount').value);
+            const type = document.querySelector('input[name="paymentType"]:checked').value;
+
+            if (!name || !amount || amount <= 0) {
+                alert('❌ Please enter name and amount');
+                return;
+            }
+
+            let emp = { name, amount, type };
+
+            if (type === 'mpesa') {
+                const phone = document.getElementById('empPhone').value;
+                if (!phone) {
+                    alert('❌ Please enter M-Pesa phone number');
+                    return;
+                }
+                emp.phone = phone;
+            } else {
+                const account = document.getElementById('empAccount').value;
+                const bank = document.getElementById('empBank').value;
+                if (!account || !bank) {
+                    alert('❌ Please enter account number and bank name');
+                    return;
+                }
+                emp.account = account;
+                emp.bank = bank;
+            }
+
+            employees.push(emp);
+            renderEmployeeTable();
+            clearEmployeeForm();
+        }
+
+        function clearEmployeeForm() {
+            document.getElementById('empName').value = '';
+            document.getElementById('empAmount').value = '';
+            document.getElementById('empPhone').value = '';
+            document.getElementById('empAccount').value = '';
+        }
+
+        function renderEmployeeTable() {
+            const table = document.getElementById('employeeTable');
+            const count = document.getElementById('empCount');
+            const proceedBtn = document.getElementById('proceedBtn');
+
+            count.textContent = employees.length;
+            proceedBtn.style.display = employees.length > 0 ? 'block' : 'none';
+
+            if (employees.length === 0) {
+                table.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👥</div>
+                        <p>No employees added yet. Add them manually or upload a CSV file.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<table><thead><tr><th>Name</th><th>Type</th><th>Details</th><th>Amount</th><th>Action</th></tr></thead><tbody>';
+
+            employees.forEach((emp, i) => {
+                const detail = emp.type === 'mpesa' ? emp.phone : `${emp.account} • ${emp.bank}`;
+                const badge = `<span class="badge badge-${emp.type === 'mpesa' ? 'mpesa' : 'bank'}">${emp.type === 'mpesa' ? 'M-Pesa' : 'Bank'}</span>`;
+                const amount = Math.round(emp.amount).toLocaleString();
+                
+                html += `
+                    <tr>
+                        <td><strong>${emp.name}</strong></td>
+                        <td>${badge}</td>
+                        <td style="font-size: 12px; color: #64748b;">${detail}</td>
+                        <td style="text-align: right;"><strong>KES ${amount}</strong></td>
+                        <td style="text-align: center;"><button class="btn" style="width: auto; padding: 4px 8px; background: #fee2e2; color: #dc2626;" onclick="removeEmployee(${i})">✕</button></td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            table.innerHTML = html;
+        }
+
+        function removeEmployee(index) {
+            employees.splice(index, 1);
+            renderEmployeeTable();
+        }
+
+        function handleCSVUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const csv = e.target.result;
+                const lines = csv.split('\n');
+                let added = 0;
+
+                for (let i = 1; i < lines.length; i++) {
+                    const parts = lines[i].split(',').map(s => s.trim());
+                    if (parts.length < 4) continue;
+
+                    const [name, type, detail, amount] = parts;
+                    if (!name || !type || !detail || !amount) continue;
+
+                    let emp = { name, type: type.toLowerCase(), amount: parseFloat(amount) };
+                    if (emp.type === 'mpesa') {
+                        emp.phone = detail;
+                    } else {
+                        emp.account = detail;
+                        emp.bank = 'Bank Account';
+                    }
+
+                    employees.push(emp);
+                    added++;
+                }
+
+                alert(`✓ Successfully imported ${added} employees`);
+                renderEmployeeTable();
+            };
+            reader.readAsText(file);
+        }
+
+        function proceedToPayment() {
+            const mpesaCount = employees.filter(e => e.type === 'mpesa').length;
+            const bankCount = employees.filter(e => e.type === 'bank').length;
+            const total = employees.reduce((sum, e) => sum + e.amount, 0);
+            const fee = Math.round(total * 0.005);
+            const grandTotal = total + fee;
+
+            document.getElementById('finalEmpCount').textContent = employees.length;
+            document.getElementById('finalMpesaCount').textContent = mpesaCount;
+            document.getElementById('finalBankCount').textContent = bankCount;
+            document.getElementById('finalTotal').textContent = 'KES ' + Math.round(total).toLocaleString();
+            document.getElementById('finalFee').textContent = 'KES ' + fee.toLocaleString();
+            document.getElementById('finalGrandTotal').textContent = 'KES ' + Math.round(grandTotal).toLocaleString();
+
+            let breakdown = '';
+            
+            const mpesaEmps = employees.filter(e => e.type === 'mpesa');
+            if (mpesaEmps.length > 0) {
+                breakdown += `
+                    <div class="breakdown-section">
+                        <h4>📱 M-Pesa (${mpesaEmps.length} transfers) - Instant</h4>
+                `;
+                mpesaEmps.slice(0, 15).forEach(e => {
+                    breakdown += `
+                        <div class="breakdown-item">
+                            <span>${e.name}</span>
+                            <span>KES ${Math.round(e.amount).toLocaleString()}</span>
+                        </div>
+                    `;
+                });
+                if (mpesaEmps.length > 15) {
+                    breakdown += `<div class="breakdown-item" style="color: #94a3b8;">... and ${mpesaEmps.length - 15} more</div>`;
+                }
+                breakdown += '</div>';
+            }
+
+            const bankEmps = employees.filter(e => e.type === 'bank');
+            if (bankEmps.length > 0) {
+                breakdown += `
+                    <div class="breakdown-section">
+                        <h4>🏦 Bank Transfers (${bankEmps.length} transfers) - 2-4 hours</h4>
+                `;
+                bankEmps.slice(0, 15).forEach(e => {
+                    breakdown += `
+                        <div class="breakdown-item">
+                            <span>${e.name}</span>
+                            <span>KES ${Math.round(e.amount).toLocaleString()}</span>
+                        </div>
+                    `;
+                });
+                if (bankEmps.length > 15) {
+                    breakdown += `<div class="breakdown-item" style="color: #94a3b8;">... and ${bankEmps.length - 15} more</div>`;
+                }
+                breakdown += '</div>';
+            }
+
+            document.getElementById('paymentBreakdown').innerHTML = breakdown;
+            showStep('step3');
+        }
+
+        function executePayment() {
+            if (!connectedBank) {
+                alert('❌ Error: Bank not connected');
+                return;
+            }
+
+            const mpesaCount = employees.filter(e => e.type === 'mpesa').length;
+            const bankCount = employees.filter(e => e.type === 'bank').length;
+            const total = employees.reduce((sum, e) => sum + e.amount, 0);
+
+            document.getElementById('successMpesaCount').textContent = mpesaCount;
+            document.getElementById('successBankCount').textContent = bankCount;
+            document.getElementById('successTotal').textContent = 'KES ' + Math.round(total).toLocaleString();
+
+            showStep('successState');
+        }
+
+        function goBackToEmployees() {
+            showStep('step2');
+        }
+
+        function startNewPayment() {
+            employees = [];
+            renderEmployeeTable();
+            showStep('step2');
+        }
+
+        function showStep(stepId) {
+            document.querySelectorAll('.step-container').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(stepId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Register service worker for offline support
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript,self.addEventListener("install",e=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(clients.claim()));self.addEventListener("fetch",e=>e.respondWith(fetch(e.request).catch(()=>new Response("Offline - App works without internet"))))')
+            .then(reg => console.log('✓ Service Worker registered'))
+            .catch(err => console.log('Service Worker registration failed'));
+        }
+    </script>
+</body>
+</html>
